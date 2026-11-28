@@ -25,12 +25,19 @@ export function rechenaufgabe(stufe: number): { text: string; loesung: number } 
     case 0: a = zufall(1, 5); b = zufall(1, 9 - a); return { text: `${a} + ${b}`, loesung: a + b }
     case 1: if (plus) { a = zufall(2, 7); b = zufall(1, 9 - a); return { text: `${a} + ${b}`, loesung: a + b } }
       a = zufall(3, 9); b = zufall(1, a - 1); return { text: `${a} − ${b}`, loesung: a - b }
-    case 2: if (plus) { a = zufall(12, 89); b = zufall(2, 9); return { text: `${a} + ${b}`, loesung: a + b } }
+    // 2. Klasse: zweistellig ± einstellig ohne Zehnerübergang (z. B. 23 + 5, 47 − 3)
+    case 2: if (plus) { a = 10 * zufall(1, 8) + zufall(0, 8); b = zufall(1, 9 - (a % 10)); return { text: `${a} + ${b}`, loesung: a + b } }
+      a = 10 * zufall(1, 9) + zufall(1, 9); b = zufall(1, a % 10); return { text: `${a} − ${b}`, loesung: a - b }
+    // 3. Klasse: zweistellig ± einstellig (z. B. 34 + 7, 52 − 6)
+    case 3: if (plus) { a = zufall(12, 89); b = zufall(2, 9); return { text: `${a} + ${b}`, loesung: a + b } }
       a = zufall(20, 99); b = zufall(2, 9); return { text: `${a} − ${b}`, loesung: a - b }
-    case 3: if (plus) { a = zufall(12, 69); b = zufall(11, 99 - a); return { text: `${a} + ${b}`, loesung: a + b } }
-      a = zufall(40, 99); b = zufall(11, a - 5); return { text: `${a} − ${b}`, loesung: a - b }
-    case 4: if (plus) { a = zufall(110, 870); b = zufall(12, 99); return { text: `${a} + ${b}`, loesung: a + b } }
+    // 4. Klasse: dreistellig ± einstellig (z. B. 435 − 6, 268 + 7)
+    case 4: if (plus) { a = zufall(101, 989); b = zufall(2, 9); return { text: `${a} + ${b}`, loesung: a + b } }
+      a = zufall(110, 999); b = zufall(2, 9); return { text: `${a} − ${b}`, loesung: a - b }
+    // 5. Klasse: dreistellig ± zweistellig (z. B. 205 + 27)
+    case 5: if (plus) { a = zufall(110, 870); b = zufall(12, 99); return { text: `${a} + ${b}`, loesung: a + b } }
       a = zufall(150, 990); b = zufall(12, 99); return { text: `${a} − ${b}`, loesung: a - b }
+    // 6. Klasse: dreistellig ± dreistellig
     default: if (plus) { a = zufall(120, 780); b = zufall(110, 999 - a); return { text: `${a} + ${b}`, loesung: a + b } }
       a = zufall(400, 999); b = zufall(110, a - 50); return { text: `${a} − ${b}`, loesung: a - b }
   }
