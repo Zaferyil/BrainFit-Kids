@@ -25,7 +25,7 @@ function Himmel({ children }: { children: React.ReactNode }) {
 const baloo = (size: number, color = '#fff'): React.CSSProperties => ({ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: size, lineHeight: 1.05, color, textAlign: 'center', width: W })
 
 // ---------- Szene: Quiz „Welche Zahl zeigt der Abakus?“ ----------
-const QUIZ = { zahl: 472, cols: 3, hold: 2.0, count: 5, reveal: 7.0, end: 10.0, duration: 13.0 }
+const QUIZ = { zahl: 472, cols: 3, hold: 2.0, count: 5, reveal: 7.0, end: 10.0, duration: 15.0 }
 function Quiz({ t }: { t: number }) {
   const { zahl, cols } = QUIZ
   const breite = 900
@@ -70,14 +70,14 @@ function Quiz({ t }: { t: number }) {
       {endA > 0 && (
         <div style={{ position: 'absolute', inset: 0, opacity: endA }}>
           <Himmel>
-            <img src="/logo.webp" alt="" style={{ position: 'absolute', top: 360, left: (W - 500) / 2, width: 500 }} />
-            <div style={{ position: 'absolute', top: 640, left: 0 }}>
-              <div style={baloo(150)}>Gratis</div>
-              <div style={baloo(100, '#FFC531')}>Kopfrechnen-Check</div>
-              <div style={{ fontFamily: 'var(--font-body)', fontWeight: 800, fontSize: 56, color: '#fff', textAlign: 'center', width: W, marginTop: 50 }}>5 kurze Spiele · 4 Minuten</div>
-              <div style={{ fontFamily: 'var(--font-body)', fontWeight: 800, fontSize: 46, color: '#DCD6FF', textAlign: 'center', width: W, marginTop: 14 }}>Für Kinder von 4–12 Jahren</div>
+            <img src="/logo.webp" alt="" style={{ position: 'absolute', top: 280, left: (W - 460) / 2, width: 460 }} />
+            <div style={{ position: 'absolute', top: 560, left: 0 }}>
+              <div style={baloo(140)}>Gratis</div>
+              <div style={baloo(98, '#FFC531')}>Kopfrechnen-Check</div>
+              <div style={{ fontFamily: 'var(--font-body)', fontWeight: 800, fontSize: 54, lineHeight: 1.25, color: '#fff', textAlign: 'center', width: W, marginTop: 50, padding: '0 70px', boxSizing: 'border-box' }}>Detaillierte Analyse und Empfehlungen für das Potenzial Ihres Kindes</div>
+              <div style={{ fontFamily: 'var(--font-body)', fontWeight: 800, fontSize: 44, color: '#DCD6FF', textAlign: 'center', width: W, marginTop: 36 }}>5 kurze Spiele · 4 Minuten · ab 4 Jahren</div>
             </div>
-            <div style={{ position: 'absolute', top: 1230, left: (W - 760) / 2, height: 130, borderRadius: 65, background: '#FFC531', boxShadow: '0 8px 0 #D99A00', display: 'grid', placeItems: 'center', ...baloo(68, '#231A4F'), width: 760 }}>Link in der Bio</div>
+            <div style={{ position: 'absolute', top: 1290, left: (W - 760) / 2, height: 130, borderRadius: 65, background: '#FFC531', boxShadow: '0 8px 0 #D99A00', display: 'grid', placeItems: 'center', ...baloo(68, '#231A4F'), width: 760 }}>Link in der Bio</div>
           </Himmel>
         </div>
       )}
