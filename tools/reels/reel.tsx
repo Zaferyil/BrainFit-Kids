@@ -27,7 +27,7 @@ const baloo = (size: number, color = '#fff'): React.CSSProperties => ({ fontFami
 const nunito = (size: number, color = '#fff'): React.CSSProperties => ({ fontFamily: 'var(--font-body)', fontWeight: 800, fontSize: size, color, textAlign: 'center', width: W })
 
 /** Gemeinsame Endkarte aller Reels: Nutzenversprechen des Gratis-Checks + „Link in der Bio“. */
-function Endkarte({ alpha }: { alpha: number }) {
+function Endkarte({ alpha, extra }: { alpha: number; extra?: string }) {
   if (alpha <= 0) return null
   return (
     <div style={{ position: 'absolute', inset: 0, opacity: alpha }}>
@@ -38,6 +38,7 @@ function Endkarte({ alpha }: { alpha: number }) {
           <div style={baloo(98, '#FFC531')}>Kopfrechnen-Check</div>
           <div style={{ ...nunito(54), lineHeight: 1.25, marginTop: 50, padding: '0 70px', boxSizing: 'border-box' }}>Detaillierte Analyse und Empfehlungen für das Potenzial Ihres Kindes</div>
           <div style={{ ...nunito(44, '#DCD6FF'), marginTop: 36 }}>5 kurze Spiele · 4 Minuten · ab 4 Jahren</div>
+          {extra && <div style={{ ...nunito(44, '#FFC531'), marginTop: 18 }}>{extra}</div>}
         </div>
         <div style={{ position: 'absolute', top: 1290, left: (W - 760) / 2, height: 130, borderRadius: 65, background: '#FFC531', boxShadow: '0 8px 0 #D99A00', display: 'grid', placeItems: 'center', ...baloo(68, '#231A4F'), width: 760 }}>Link in der Bio</div>
       </Himmel>
@@ -175,7 +176,84 @@ function Check({ t }: { t: number }) {
   )
 }
 
+// ---------- Szene 4: Denkaufgabe (Muster/Zahlenreihe) mit 3 Antworten – Denk-Park-Kategorie Logik ----------
+// Parameter: ?scene=muster&seq=2,4,8,16,?&opts=24,32,30&ans=1&why=Immer mal 2!&label=DENKAUFGABE DER WOCHE · LOGIK&sek=6
+const MUP = {
+  titel: QP.get('titel') ?? 'Was kommt als Nächstes?',
+  seq: (QP.get('seq') ?? '2,4,8,16,?').split(','),
+  opts: (QP.get('opts') ?? '24,32,30').split(','),
+  ans: Number(QP.get('ans') ?? 1),
+  why: QP.get('why') ?? 'Immer mal 2!',
+  label: QP.get('label') ?? 'AUS UNSEREM DENK-PARK · LOGIK',
+  start: 2.6,
+}
+const MU = { ...MUP, reveal: MUP.start + QSEK, end: MUP.start + QSEK + 3.4, duration: MUP.start + QSEK + 8.4 }
+function Muster({ t }: { t: number }) {
+  const n = MU.seq.length
+  const links = MU.reveal - t
+  const fertig = t >= MU.reveal
+  const revealA = ease((t - MU.reveal) / 0.4)
+  const optA = ease((t - MU.start) / 0.4)
+  const zeilen = MU.titel.split(' ')
+  const mitte = Math.ceil(zeilen.length / 2)
+  const box = 150, gap = (900 - n * box) / (n - 1)
+  return (
+    <Himmel>
+      <div style={{ position: 'absolute', top: 230, left: 0 }}>
+        <div style={baloo(100)}>{zeilen.slice(0, mitte).join(' ')}</div>
+        <div style={baloo(112, '#FFC531')}>{zeilen.slice(mitte).join(' ')}</div>
+      </div>
+      <div style={{ position: 'absolute', top: 470, left: (W - 800) / 2, height: 52, borderRadius: 26, background: '#FFC531', display: 'grid', placeItems: 'center', ...nunito(30, '#231A4F'), width: 800, fontWeight: 900, letterSpacing: 2 }}>{MU.label}</div>
+      {/* Reihe */}
+      <div style={{ position: 'absolute', top: 660, left: (W - 900) / 2, display: 'flex', gap }}>
+        {MU.seq.map((v, i) => {
+          const a = ease((t - (0.3 + i * 0.4)) / 0.3)
+          const frage = v === '?'
+          const zeigAntwort = frage && fertig
+          return (
+            <div key={i} style={{ width: box, height: box, borderRadius: 28, display: 'grid', placeItems: 'center', opacity: a, transform: `scale(${0.6 + 0.4 * a})`,
+              background: frage ? (zeigAntwort ? '#FFC531' : 'rgba(255,197,49,.18)') : 'rgba(255,255,255,.14)', border: frage ? '5px dashed #FFC531' : '3px solid rgba(255,255,255,.3)', ...baloo(frage && !zeigAntwort ? 96 : 76, zeigAntwort ? '#231A4F' : frage ? '#FFC531' : '#fff'), width: box }}>
+              {zeigAntwort ? MU.opts[MU.ans] : v}
+            </div>
+          )
+        })}
+      </div>
+      {/* Antworten A/B/C */}
+      <div style={{ position: 'absolute', top: 960, left: (W - 900) / 2, display: 'flex', gap: 45, opacity: optA }}>
+        {MU.opts.map((o, i) => {
+          const richtig = fertig && i === MU.ans
+          return (
+            <div key={i} style={{ width: 270, height: 210, borderRadius: 32, display: 'grid', placeItems: 'center', alignContent: 'center', opacity: fertig && !richtig ? 0.3 : 1, transform: richtig ? `scale(${1 + 0.06 * revealA})` : undefined,
+              background: richtig ? '#3DBE5B' : 'rgba(255,255,255,.14)', border: richtig ? '6px solid #fff' : '3px solid rgba(255,255,255,.3)' }}>
+              <div style={{ ...nunito(40, richtig ? '#fff' : '#C9C0FF'), width: 270 }}>{'ABC'[i]}</div>
+              <div style={{ ...baloo(104, '#fff'), width: 270 }}>{o}</div>
+            </div>
+          )
+        })}
+      </div>
+      {t >= MU.start && !fertig && (
+        <div style={{ position: 'absolute', top: 1290, left: (W - 260) / 2, width: 260, height: 260 }}>
+          <svg width="260" height="260" viewBox="0 0 260 260" style={{ transform: 'rotate(-90deg)' }}>
+            <circle cx="130" cy="130" r="112" fill="none" stroke="rgba(255,255,255,.25)" strokeWidth="18" />
+            <circle cx="130" cy="130" r="112" fill="none" stroke="#FFC531" strokeWidth="18" strokeLinecap="round" strokeDasharray={2 * Math.PI * 112} strokeDashoffset={2 * Math.PI * 112 * (1 - links / QSEK)} />
+          </svg>
+          <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', ...baloo(160), width: 260 }}>{Math.ceil(links)}</div>
+        </div>
+      )}
+      {t >= MU.start && !fertig && <div style={{ position: 'absolute', top: 1580, left: 0, ...nunito(40, '#DCD6FF') }}>Schreib A, B oder C in die Kommentare!</div>}
+      {fertig && (
+        <div style={{ position: 'absolute', top: 1330, left: 0, opacity: revealA }}>
+          <div style={nunito(54, '#DCD6FF')}>Richtig ist {'ABC'[MU.ans]}:</div>
+          <div style={{ ...baloo(110, '#FFC531'), marginTop: 10, padding: '0 60px', boxSizing: 'border-box' }}>{MU.why}</div>
+        </div>
+      )}
+      <Endkarte alpha={ease((t - MU.end) / 0.35)} extra="Dazu: über 30 Denkspiele" />
+    </Himmel>
+  )
+}
+
 const SCENES: Record<string, { duration: number; Comp: (p: { t: number }) => React.ReactElement }> = {
+  muster: { duration: MU.duration, Comp: Muster },
   quiz: { duration: QUIZ.duration, Comp: Quiz },
   rechnen: { duration: RECHNEN.duration, Comp: Rechnen },
   check: { duration: CHECK.duration, Comp: Check },
