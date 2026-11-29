@@ -53,13 +53,16 @@ function useAbakus(cols: number, breite: number) {
 }
 
 // ---------- Szene 1: Quiz „Welche Zahl zeigt der Abakus?“ ----------
-const QUIZ = { zahl: 472, cols: 3, hold: 2.0, count: 5, reveal: 7.0, end: 10.0, duration: 15.0 }
+// Parameter per URL: ?scene=quiz&zahl=6184&cols=4&sek=7&serie=1  (Standard: 472, 3 Stangen, 5 Sekunden)
+const QP = new URLSearchParams(location.search)
+const QSEK = Number(QP.get('sek') ?? 5)
+const QUIZ = { zahl: Number(QP.get('zahl') ?? 472), cols: Number(QP.get('cols') ?? 3), hold: 2.0, count: QSEK, reveal: 2 + QSEK, end: 5 + QSEK, duration: 10 + QSEK, serie: QP.get('serie') }
 function Quiz({ t }: { t: number }) {
   const { zahl, cols } = QUIZ
   const { colw, k, hoehe, left } = useAbakus(cols, 900)
   const digits = String(zahl).padStart(cols, '0').split('')
   const p = clamp((t - 0.2) / 1.2)                      // Perlen schieben sich in 1,2 s auf die Zahl
-  const links = 7 - t
+  const links = QUIZ.reveal - t
   const revealA = ease((t - QUIZ.reveal) / 0.4)
   const fertig = t >= QUIZ.reveal
   return (
@@ -68,13 +71,14 @@ function Quiz({ t }: { t: number }) {
         <div style={baloo(104)}>Welche Zahl zeigt</div>
         <div style={baloo(124, '#FFC531')}>der Abakus?</div>
       </div>
-      <div style={{ position: 'absolute', left, top: 540 }}>
+      {QUIZ.serie && <div style={{ position: 'absolute', top: 478, left: (W - 520) / 2, height: 52, borderRadius: 26, background: '#FFC531', display: 'grid', placeItems: 'center', ...nunito(32, '#231A4F'), width: 520, fontWeight: 900, letterSpacing: 2 }}>ZAHL DER WOCHE · {QUIZ.serie}</div>}
+      <div style={{ position: 'absolute', left, top: 550 }}>
         <Abakus3D value={zahl} from={0} progress={p} cols={cols} colw={colw} />
         {digits.map((d, i) => (
           <div key={i} style={{ position: 'absolute', top: hoehe + 4, ...baloo(100, '#FFC531'), width: 120, left: colCenter3(i) * k - 60, opacity: revealA }}>{d}</div>
         ))}
       </div>
-      {t < QUIZ.hold && <div style={{ position: 'absolute', top: 1340, left: 0, ...nunito(54) }}>Schaffst du es in 5 Sekunden?</div>}
+      {t < QUIZ.hold && <div style={{ position: 'absolute', top: 1340, left: 0, ...nunito(54) }}>Schaffst du es in {QUIZ.count} Sekunden?</div>}
       {t >= QUIZ.hold && !fertig && (
         <div style={{ position: 'absolute', top: 1300, left: (W - 260) / 2, width: 260, height: 260 }}>
           <svg width="260" height="260" viewBox="0 0 260 260" style={{ transform: 'rotate(-90deg)' }}>

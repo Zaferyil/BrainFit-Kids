@@ -7,6 +7,7 @@ KLICK = str(pathlib.Path(__file__).resolve().parents[2] / 'src/assets/abakus/kli
 # Zeiten in Sekunden: klick = Perlen schieben, pop = Punkt erscheint, ding = Ergebnis/Endkarte, tick = Zeitgeber
 SZENEN = {
     'quiz':    dict(dauer=15.0, klick=[0.35, 0.65, 0.95], tick=[2, 3, 4, 5, 6], ding=[7.0]),
+    'quiz4':   dict(dauer=17.0, klick=[0.35, 0.62, 0.89, 1.16], tick=[2, 3, 4, 5, 6, 7, 8], ding=[9.0]),   # ?zahl=6184&cols=4&sek=7
     'rechnen': dict(dauer=15.0, klick=[4.5, 4.9, 5.35, 5.8], pop=[2.6], ding=[6.4]),
     'check':   dict(dauer=14.0, klick=[2.1, 3.3, 4.5, 5.7, 6.9], pop=[2.0, 3.2, 4.4, 5.6, 6.8], ding=[9.0]),
 }
